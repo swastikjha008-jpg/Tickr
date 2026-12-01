@@ -1,0 +1,46 @@
+name: verify
+on: [push, pull_request]
+env:
+  AGAVE_VERSION: v2.2.20
+  PLATFORM_TOOLS: v1.52
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cache/solana
+            target
+          key: ${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked -p tickr --all-targets -- -D warnings -A clippy::result_large_err -A unexpected_cfgs
+      - run: cargo test --locked -p tickr --lib
+      - name: Install Agave (pinned)
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/${AGAVE_VERSION}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Build SBF program
+        run: cargo build-sbf --tools-version ${PLATFORM_TOOLS} --manifest-path programs/tickr/Cargo.toml --sbf-out-dir target/deploy -- --locked
+      - name: LiteSVM integration tests
+        run: cargo test --locked -p tickr --test litesvm
+      # No deploy steps belong in this workflow.
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build

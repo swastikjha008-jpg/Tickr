@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --tickr-blue: #0038ff;
+  --tickr-lime: #ccff00;
+  --tickr-deep: #001a99;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  background: var(--tickr-blue);
+}
+
+body {
+  @apply bg-tickr-blue font-sans text-white antialiased;
+  overflow-x: hidden;
+}
+
+@layer utilities {
+  .bg-grid {
+    background-color: var(--tickr-blue);
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .text-layered {
+    text-shadow:
+      0.025em 0.025em 0 var(--tickr-deep),
+      0.05em 0.05em 0 var(--tickr-deep),
+      0.075em 0.075em 0 var(--tickr-deep),
+      0.1em 0.1em 0 var(--tickr-deep);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

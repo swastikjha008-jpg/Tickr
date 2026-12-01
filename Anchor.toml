@@ -1,0 +1,22 @@
+[toolchain]
+package_manager = "pnpm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+tickr = "9KGNiFLZ1n2GWWfFt3cgv2kykQDSeVqnTgGJFyZpH38B"
+
+[programs.localnet]
+tickr = "BrXBXKLeEF7Nb2ppZMZpeMdGnWQzsUTtU3YTJRZdisvs"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test -p tickr --test litesvm"

@@ -1,0 +1,14 @@
+target/
+node_modules/
+.anchor/
+test-ledger/
+*.keypair.json
+id.json
+.env
+.env.local
+
+/target/
+node_modules/
+.next/
+.env.local
+*-keypair.json
